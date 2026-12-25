@@ -38,8 +38,8 @@ OXFORD_DIFFICULTY = {
     "keble_college_video3": "medium",
     "bodleian_library_video8": "medium",
     "hb-allen-centre_video4": "medium",
-    # hard
-    "bodleian_library_video1": "hard",
+    # hard (bodleian_library_video1 has no difficulty label: it counts towards
+    # the overall accuracy only, not towards any difficulty level)
     "bodleian_library_video2": "hard",
     "bodleian_library_video4": "hard",
     "bodleian_library_video6": "hard",
