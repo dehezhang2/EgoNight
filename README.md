@@ -66,11 +66,11 @@ The benchmark assesses vision-language models on egocentric video question answe
 
 - [x] **VQA evaluation** — Full pipeline for EgoNight-VQA (GPT, Gemini, Qwen, scoring, summarization).
 - [x] **[LLaMA Factory](https://github.com/hiyouga/LlamaFactory)** — Open-source VLM evaluation via API server (GLM-4V, Qwen2.5-VL, InternVL, LLaVA-NeXT-Video).
+- [x] **Retrieval evaluation** — Day–night correspondence retrieval (auxiliary task from the paper): feature extraction, spatial/temporal retrieval and GPT-based temporal localisation under `retrieval/`.
 
 ### Planned
 
 - [ ] **Depth evaluation** — Evaluation pipeline for egocentric depth estimation at night (auxiliary task from the paper).
-- [ ] **Retrieval evaluation** — Evaluation pipeline for day–night correspondence retrieval (auxiliary task from the paper).
 - [x] **[LMMs-Eval](https://github.com/EvolvingLMMs-Lab/lmms-eval)** — Added EgoNight export pipeline and drop-in task scaffold under `exports/lmms_eval_task/egonight/`.
 - [x] **[VLMEvalKit](https://github.com/open-compass/VLMEvalKit)** — Added EgoNight export pipeline and custom dataset scaffold under `exports/vlmevalkit/egonight_dataset.py`.
 
@@ -100,6 +100,15 @@ EgoNight/
 │   ├── api_keys.py           # API key loading
 │   ├── keys.env.example      # Template for API keys
 │   └── keys.env              # Your keys (create from example, gitignored)
+├── retrieval/
+│   ├── extract_frames_from_video.py       # Sample frames from Day/Night videos
+│   ├── dinov2_extraction.py               # DINOv2 per-frame features
+│   ├── perception_encoder_extraction.py   # Perception Encoder per-frame features
+│   ├── spatial_retrieval.py               # Scene retrieval across illumination (R@k)
+│   ├── temporal_retrieval.py              # Clip retrieval within a scene (R@k)
+│   ├── temporal_retrieval_gpt.py          # GPT-4.1 temporal localisation (mIoU)
+│   ├── scripts/                           # Wrappers for feature extraction and retrieval runs
+│   └── README.md                          # Retrieval setup and usage
 ├── README.md
 └── LICENSE
 ```
@@ -328,6 +337,18 @@ python evaluation/server.py \
 ```
 
 Then open `http://localhost:5000` in your browser. Requires `flask` (`pip install flask`).
+
+### Day–Night Retrieval
+
+The retrieval auxiliary task lives in `retrieval/`: extract frames and per-frame features (DINOv2 or Perception Encoder), then run scene-level (spatial) or clip-level (temporal) retrieval for every Day/Night query–database pair, or GPT-based temporal localisation.
+
+```bash
+bash retrieval/scripts/extract_features.sh dinov2 /path/to/frames /path/to/features
+bash retrieval/scripts/run_retrieval.sh spatial  /path/to/features /path/to/results_spatial
+bash retrieval/scripts/run_retrieval.sh temporal /path/to/features /path/to/results_temporal
+```
+
+See [retrieval/README.md](retrieval/README.md) for the data layout, dependencies and all options.
 
 ### Export for LMMs-Eval and VLMEvalKit
 
