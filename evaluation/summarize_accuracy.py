@@ -7,8 +7,8 @@ Usage:
       --synthetic_path /path/to/synthetic_server \
       [--model gpt] [--split night]
 
-Reads scores from qa_result/*_scores_*.json. Sofia/Oxford: filters by all_qa_filtered.json.
-Synthetic: uses all scored questions (no QA-file filter).
+Reads scores from qa_result/*_scores_*.json, filtered by all_qa_filtered.json.
+Repeated entries for the same question are counted once.
 """
 import argparse
 import json
@@ -107,7 +107,21 @@ def load_and_filter_scores(score_path: str, q_questions: set | None) -> list:
     with open(score_path, "r", encoding="utf-8") as f:
         data = json.load(f)
     # Score format: list of [pred_obj, qa_obj] where qa_obj has "Q", "M", etc.
-    pairs = [pair for pair in data if len(pair) > 1]
+    # Score files can repeat an entry (re-runs appended to the same file, or a
+    # question listed twice in the QA file). Count each question once, keeping
+    # the first occurrence. Same question text on a different clip or with a
+    # different ground truth is a different question.
+    pairs = []
+    seen = set()
+    for pair in data:
+        if len(pair) <= 1:
+            continue
+        qa_obj = pair[1]
+        key = (qa_obj.get("Q"), qa_obj.get("C"), qa_obj.get("start_idx"), qa_obj.get("end_idx"))
+        if key in seen:
+            continue
+        seen.add(key)
+        pairs.append(pair)
     if q_questions is None:
         return pairs
     return [p for p in pairs if p[1].get("Q") in q_questions]
